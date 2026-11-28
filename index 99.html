@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ตัวต้านทานตัวร้าย</title>
+<style>
+:root{--bg:#f6f1e3;--card:#fffdf6;--tx:#2b2a26;--mut:#7a766a;--ac:#2f6fdb;--bad:#d93030;--ok:#1f9d55;--key:#e8573a;--keyu:#3b5fd6;--keyt:#b9a3d6;--ln:#ddd5bd;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181b;--card:#222428;--tx:#ececec;--mut:#9a9a9a;--ln:#3a3d42;--keyt:#7d6a9c}}
+:root[data-theme="dark"]{--bg:#17181b;--card:#222428;--tx:#ececec;--mut:#9a9a9a;--ln:#3a3d42;--keyt:#7d6a9c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Sarabun","Noto Sans Thai",sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:480px;padding:14px}
+h1{font-size:20px;margin:4px 0 12px;text-align:center}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px}
+input,select{width:100%;font-size:17px;padding:11px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);margin-bottom:10px}
+label{font-size:14px;color:var(--mut)}
+.btn{width:100%;font-size:19px;font-weight:700;padding:14px;border:0;border-radius:12px;background:var(--ac);color:#fff}
+.hide{display:none}
+.top{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
+.bar{height:14px;background:var(--ln);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ok);transition:background .2s}
+#res{width:100%;height:auto;display:block;margin:6px 0}
+#disp{min-height:46px;font-size:26px;font-weight:700;text-align:center;border:2px solid var(--ln);border-radius:10px;padding:6px;margin-bottom:10px;letter-spacing:1px}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pad button{font-size:22px;font-weight:700;padding:16px 0;border:2px solid rgba(0,0,0,.35);border-radius:8px;color:#1b1b1b;background:var(--key);touch-action:manipulation}
+.pad button.u{background:var(--keyu);color:#fff}.pad button.t{background:var(--keyt);font-size:18px}.pad button.d{background:#6fb2d6}
+.pad button{position:relative}
+.pad button:active{transform:scale(.95)}
+.pad.frozen button{pointer-events:none;filter:saturate(.3) brightness(1.1)}
+.pad.frozen button::after{content:"🧊";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;background:rgba(190,235,255,.82);border-radius:3px}
+#lb li{flex-wrap:wrap;gap:2px 8px}
+.board{background:#f3ecd0;border:3px solid #cfc49a;border-radius:10px;padding:14px;color:#2b2a26}
+.plate{width:62%;margin:0 0 12px auto;background:#6b6a3a;color:#e9e2b0;text-align:center;font-weight:800;padding:6px;border-radius:3px;letter-spacing:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+#dial{width:100%;height:auto}
+.win{padding:7px;background:#efe6c4;border:1px solid #cdbf8d;box-shadow:inset 0 0 0 5px #f6efd5,inset 0 0 0 10px #ebe1bb}
+.win>div{background:#16161a;padding:14px 4px;margin:8px}
+.led{width:26px;height:26px;border-radius:50%;margin:12px auto 0;background:#ccc;border:4px solid #777;transition:background .1s}
+.led.bad{background:#ff2a2a;box-shadow:0 0 14px #f00}.led.ok{background:#3ddc6f}
+.stat{display:flex;justify-content:space-between;font-weight:800;margin:10px 2px 6px}
+.board #disp{background:#fffdf0;color:#222;border-color:#cdbf8d;font-size:30px;min-height:52px}
+.kp{background:#f4b8d4;border:3px solid #333;padding:12px;margin-top:6px}
+.kp .pad button{font-size:26px;padding:20px 0;border-radius:3px}
+.chart{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;background:#5aa9e6;padding:8px;margin-top:12px;border-radius:6px;font-size:11px;color:#111;text-align:center}
+.chart b{grid-column:1/-1;text-align:left;font-size:12px}
+.chart i{display:block;height:16px;border-radius:3px;border:1px solid #0004}
+.stop{display:block;margin:14px auto 0;width:64px;height:64px;border-radius:50%;background:#fff;border:6px solid #111;font-size:11px;font-weight:800;color:#111}
+.board.flash{animation:fl2 .35s}
+@keyframes fl2{0%,100%{background:#f3ecd0}30%{background:#ff7b7b}}
+
+@keyframes fl{0%,100%{background:var(--card)}30%{background:var(--bad)}}
+.pl{list-style:none;margin:0;padding:0}
+.pl li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.pl li:last-child{border:0}.me{font-weight:700;color:var(--ac)}.mut{color:var(--mut);font-size:13px}
+.big{font-size:40px;font-weight:800;text-align:center}
+.hint{font-size:13px;color:var(--mut);text-align:center;margin-top:8px}
+.hb{display:block;margin:0 auto 8px;padding:6px 14px;border-radius:8px;border:1px solid #cdbf8d;background:#fffdf0;color:#333;font-size:14px}.hb.hide{display:none}
+#rcard li{font-size:13px;padding:4px 0}#cd{font-size:56px;font-weight:800;text-align:center;min-height:10px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🎨 ตัวต้านทานตัวร้าย</h1>
+
+<div id="home" class="card">
+  <label>ชื่อผู้เล่น</label>
+  <input id="name" maxlength="12" placeholder="ใส่ชื่อของคุณ" autocomplete="off">
+  <label>โหมด</label>
+  <select id="mode"><option value="normal">🎯 ปกติ (จับเวลา ขึ้นอันดับ)</option><option value="practice">📘 ฝึก (ไม่จับเวลา มีเฉลย)</option><option value="race">⚔️ แข่งกันกด (หลายคนพร้อมกัน)</option></select>
+  <div id="racebox" class="hide"><label>รหัสห้อง (ให้เพื่อนใส่รหัสเดียวกัน)</label><input id="room" maxlength="8" placeholder="เช่น ABCD" autocapitalize="characters" autocomplete="off"><div class="hint" id="rmsg"></div></div>
+  <div id="tmw"><label>เวลาทั้งรอบ (ต้องตอบครบทุกตัวก่อนหมดเวลา)</label>
+  <div style="text-align:center;font-size:22px;font-weight:800;margin:4px 0"><span id="tmv">15</span> วินาที</div>
+  <input id="tm" type="range" min="15" max="100" step="1" value="15" style="padding:0;height:34px" oninput="document.getElementById('tmv').textContent=this.value"></div>
+  <label>จำนวนตัวต้านทาน</label>
+  <select id="nr"><option value="5">5 ตัว</option><option value="8" selected>8 ตัว</option><option value="10">10 ตัว</option><option value="15">15 ตัว</option><option value="20">20 ตัว</option></select>
+  <button class="btn" id="start">▶ เริ่มเล่น</button>
+  <div class="hint">กดผิดปุ่มจะโดนแช่แข็ง 🧊 1 วินาที (เวลายังเดิน) • หมดเวลา = แพ้ • ค่าคลาดเคลื่อน ±5% เท่านั้น</div>
+  <div class="hint">วิธีกด: ตัวเลข → หน่วย (Ω/kΩ/MΩ) → ±5% เช่น 4.7kΩ กด 4 . 7 kΩ ±5%</div>
+</div>
+
+<div id="lobby" class="card hide"><b>⚔️ ห้อง <span id="lrc"></span></b>
+  <ul class="pl" id="lpl"></ul>
+  <div class="hint">คนที่กดเริ่มเป็นคนกำหนดจำนวนตัวและเวลา (ใช้ค่าที่ตั้งไว้ที่หน้าแรกของคนนั้น) ทุกคนจะได้ตัวต้านทานชุดเดียวกัน</div><br>
+  <div id="cd"></div>
+  <button class="btn" id="lgo">🚦 เริ่มพร้อมกัน</button>
+  <button class="btn" id="lback" style="background:#888;margin-top:8px">ออกจากห้อง</button></div>
+<div id="rcard" class="card hide"><b>⚔️ อันดับในห้อง</b><ul class="pl" id="rpl"></ul></div>
+
+<div id="game" class="board hide">
+  <div class="plate" id="pn">ผู้เล่น</div>
+  <div class="mid">
+    <svg id="dial" viewBox="0 0 200 200"></svg>
+    <div><div class="win"><div><svg id="res" viewBox="0 0 300 90" style="margin:0"></svg></div></div><div class="led" id="led"></div></div>
+  </div>
+  <div class="stat"><span id="cnt">1/8</span><span id="sc">0 แต้ม</span><span id="tl">15.0 s</span></div>
+  <div id="disp"></div>
+  <div id="hintb" class="hide" style="text-align:center;font-weight:700;margin:6px 0;color:#7a4a21"></div><button id="hintbtn" class="hb hide">💡 ดูเฉลย</button>
+  <div class="kp"><div class="pad" id="pad"></div></div>
+  <button class="stop" id="stop">หยุด</button>
+</div>
+
+<div id="end" class="card hide">
+  <div class="big" id="ft" style="font-size:26px"></div>
+  <div class="big" id="fs">0</div>
+  <div class="hint" id="fd"></div>
+  <br><button class="btn" id="again">🔁 เล่นอีกครั้ง</button>
+</div>
+
+<div class="card" id="lbc">
+  <b>🏆 อันดับ</b> <span class="mut" id="lbs"></span>
+  <ul class="pl" id="lb"></ul>
+</div>
+
+<div class="card">
+  <b>👥 ผู้เล่นออนไลน์</b> <span class="mut" id="ostat"></span>
+  <ul class="pl" id="pl"></ul>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const COL=["#111","#7a4a21","#d42a2a","#ef7d1a","#f2d51a","#1e9a48","#1f3fb5","#8a3fc2","#aaa","#fff"];
+const UNIT={"Ω":1,"kΩ":1e3,"MΩ":1e6};
+const $=id=>document.getElementById(id);
+let S={run:false,list:[],i:0,score:0,ok:0,miss:0,seq:[],pos:0,dl:0,total:0,tm:15,timer:null};
+
+
+/* ---------- keypad ---------- */
+const keys=[["1"],["2"],["3"],["Ω","u"],["4"],["5"],["6"],["kΩ","u"],["7"],["8"],["9"],["MΩ","u"],["±1%","t"],["0"],[".","d"],["±5%","t"]];
+keys.forEach(([k,c])=>{const b=document.createElement("button");b.textContent=k;if(c)b.className=c;b.onclick=()=>press(k);$("pad").appendChild(b)});
+
+/* ---------- audio ---------- */
+let ac=null;
+function ctx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}catch(e){return null}}
+function tone(f,st,d,ty,v,f2){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+st;o.type=ty||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
+function beep(f=180,d=.25){tone(f,0,d,"square",.15)}
+function ding(){tone(880,0,.12);tone(1320,.1,.25)}
+function fanfare(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.14,i==5?.6:.16,"triangle",.25))}
+function laugh(){for(let i=0;i<8;i++)tone(560-i*28,i*.17,.14,"sawtooth",.16,380-i*20);tone(200,1.45,.5,"sawtooth",.15,90)}
+
+/* ---------- resistor ---------- */
+let RND=Math.random;
+function mb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const CN=["ดำ","น้ำตาล","แดง","ส้ม","เหลือง","เขียว","น้ำเงิน","ม่วง","เทา","ขาว"];
+function hintTxt(r){return CN[r.d1]+"-"+CN[r.d2]+"-"+CN[r.m]+"-ทอง → "+r.d1+r.d2+" × "+Math.pow(10,r.m).toLocaleString()+" = "+seqOf(r.v).slice(0,-1).join("")+" ±5%"}
+function mk(){const d1=1+Math.floor(RND()*9),d2=Math.floor(RND()*10),m=Math.floor(RND()*6);return{d1,d2,m,v:(d1*10+d2)*Math.pow(10,m)}}
+function seqOf(v){let u="Ω",d=1;if(v>=1e6){u="MΩ";d=1e6}else if(v>=1e3){u="kΩ";d=1e3}
+ let n=+(v/d).toFixed(3);return [...String(n).split(""),u,"±5%"]}
+function draw(r){const bands=[COL[r.d1],COL[r.d2],COL[r.m],"#d4a017"],xs=[100,128,156,214];
+ $("res").innerHTML='<line x1="0" y1="45" x2="300" y2="45" stroke="#999" stroke-width="5"/><rect x="62" y="14" width="176" height="62" rx="26" fill="#e3c78d" stroke="#a88a4e" stroke-width="2"/>'+
+ bands.map((c,i)=>`<rect x="${xs[i]}" y="14" width="14" height="62" fill="${c}" stroke="#0004" stroke-width="1"/>`).join("")}
+function fmt(v){const s=seqOf(v);return s.slice(0,-1).join("").replace(/([^\sΩkM]+)(.*)/,"$1 $2")}
+
+/* ---------- game ---------- */
+function showDisp(){$("disp").textContent=S.seq.slice(0,S.pos).join(" ")||"…"}
+function loadRes(){const r=S.list[S.i];$("hintb").classList.add("hide");S.seq=seqOf(r.v);S.pos=0;$("led").className="led ok";setTimeout(()=>$("led").className="led",200);draw(r);showDisp();$("cnt").textContent=(S.i+1)+"/"+S.total;pres()}
+function press(k){
+ if(!S.run||S.frozen)return;
+ if(k===S.seq[S.pos]){S.pos++;showDisp();
+  if(S.pos===S.seq.length){S.score+=100;S.ok++;$("sc").textContent=S.score+" แต้ม";if(S.mode==="race")rprog();
+   if(S.mode==="practice"&&S.i<S.total-1){ding();S.frozen=true;$("hintb").textContent="✅ "+hintTxt(S.list[S.i]);$("hintb").classList.remove("hide");setTimeout(()=>{S.frozen=false;next()},1600)}
+   else{if(S.i<S.total-1)ding();next()}}
+ }else{wrong()}}
+function wrong(){beep();S.frozen=true;$("pad").classList.add("frozen");$("led").className="led bad";S.pos=0;showDisp();setTimeout(()=>{S.frozen=false;$("pad").classList.remove("frozen");$("led").className="led"},1000)}
+function next(){S.i++;if(S.i>=S.total)return finish(true);loadRes()}
+function tick(){const left=(S.dl-Date.now())/1000;
+ if(left<=0){S.miss++;return finish(false)}
+ $("tl").textContent=left.toFixed(1)+" s";$("wg").setAttribute("transform","rotate("+(360*(1-left/S.tm))+" 100 100)")}
+function startGame(o){o=o||{};
+ const nm=$("name").value.trim();if(!nm){$("name").focus();return beep(300,.1)}
+ try{localStorage.setItem("rname",nm)}catch(e){}
+ S.mode=o.mode||$("mode").value;
+ if(S.mode==="race"&&!o.mode)return joinRoom();
+ S.tm=o.tm||+$("tm").value;S.total=o.n||+$("nr").value;RND=o.seed!=null?mb(o.seed):Math.random;
+ ctx();S.frozen=false;$("pad").classList.remove("frozen");S.t0=o.t0||Date.now();S.dl=S.t0+S.tm*1000;
+ S.list=Array.from({length:S.total},mk);S.i=0;S.score=0;S.ok=0;S.miss=0;S.win=false;S.used=0;S.run=true;
+ const pr=S.mode==="practice";$("hintbtn").classList.toggle("hide",!pr);$("hintb").classList.add("hide");
+ $("sc").textContent="0 แต้ม";$("pn").textContent=nm;show("game");loadRes();clearInterval(S.timer);
+ if(pr){$("tl").textContent="ฝึก";$("wg").setAttribute("transform","rotate(0 100 100)")}else S.timer=setInterval(tick,100);
+ if(S.mode==="race")rprog()}
+function finish(win){S.run=false;S.win=win;clearInterval(S.timer);S.used=Math.round((Date.now()-S.t0)/100)/10;const m=S.mode;
+ $("ft").textContent=m==="practice"?"📘 จบการฝึก":win?"🏆 ชนะ!":"🤡 แพ้ — หมดเวลา";
+ $("fs").textContent=m==="practice"?"ถูก "+S.ok+"/"+S.total:S.score+" แต้ม";
+ $("fd").textContent="ถูก "+S.ok+"/"+S.total+" ตัว • ใช้เวลา "+S.used+" วินาที"+(m==="race"?" (ดูอันดับในห้องด้านบน)":"");
+ $("again").textContent=m==="race"?"↩ กลับห้อง":"🔁 เล่นอีกครั้ง";
+ if(m==="race")rprog();show("end");pres();win?fanfare():laugh();if(m==="normal")saveRec()}
+function show(w){$("lbc").classList.toggle("hide",w==="game"||w==="lobby");["home","game","end","lobby"].forEach(x=>$(x).classList.toggle("hide",x!==w));$("rcard").classList.toggle("hide",!(RR&&(w==="game"||w==="end")))}
+$("stop").onclick=()=>{S.run=false;clearInterval(S.timer);if(RR)leaveRoom();else{show("home");pres()}};
+(function(){let t='<circle cx="100" cy="100" r="96" fill="#f3ecd0" stroke="#cfc49a" stroke-width="3"/><g id="wg"><path d="M100 100 L88 14 L112 14 Z" fill="#f4b183" stroke="#c98a5a"/><text x="100" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="#7a4a21" transform="rotate(0)">SIAMTECH</text></g>';
+for(let i=1;i<=10;i++){const a=(i*36-90)*Math.PI/180;t+='<text x="'+(100+84*Math.cos(a))+'" y="'+(105+84*Math.sin(a))+'" text-anchor="middle" font-size="17" font-weight="700" fill="#555">'+i+'</text>'}
+$("dial").innerHTML=t;
+})();
+$("start").onclick=()=>startGame();
+$("again").onclick=()=>{if(S.mode==="race"&&RR){rwait();show("lobby")}else startGame()};
+$("hintbtn").onclick=()=>{if(!S.run)return;$("hintb").textContent="💡 "+hintTxt(S.list[S.i]);$("hintb").classList.remove("hide")};
+$("mode").onchange=()=>{const m=$("mode").value;$("racebox").classList.toggle("hide",m!=="race");$("tmw").classList.toggle("hide",m==="practice");$("start").textContent=m==="practice"?"▶ เริ่มฝึก":m==="race"?"⚔️ เข้าห้อง":"▶ เริ่มเล่น"};
+try{$("name").value=localStorage.getItem("rname")||""}catch(e){}
+
+/* ---------- records ---------- */
+let DB=null,dbOn=false;
+function localRecs(){try{return JSON.parse(localStorage.getItem("recs")||"[]")}catch(e){return[]}}
+function saveRec(){const r={name:$("pn").textContent,score:S.score,ok:S.ok,n:S.total,tm:S.tm,used:S.used,win:S.win?1:0,ts:Date.now()};
+ try{const a=localRecs();a.push(r);localStorage.setItem("recs",JSON.stringify(a.slice(-100)))}catch(e){}
+ if(DB)DB.push(r).catch(()=>{});else renderLB(localRecs())}
+function renderLB(list){const ul=$("lb");ul.textContent="";$("lbs").textContent=(dbOn?"(ทุกคน":"(เฉพาะเครื่องนี้")+" • คะแนนดีที่สุดของแต่ละคน)";
+ const best={};list.forEach(r=>{if(!r||typeof r.score!=="number")return;const k=String(r.name).toLowerCase(),o=best[k];if(!o||r.score>o.score||(r.score===o.score&&r.used<o.used))best[k]=r});const a=Object.values(best).sort((x,y)=>y.score-x.score||x.used-y.used).slice(0,20);
+ if(!a.length){const li=document.createElement("li");li.className="mut";li.textContent="ยังไม่มีบันทึก";ul.appendChild(li);return}
+ a.forEach((r,i)=>{const li=document.createElement("li"),x=document.createElement("span"),y=document.createElement("span");
+  x.textContent=(i+1)+". "+String(r.name).slice(0,12)+" "+(r.win?"🏆":"🤡")+" "+r.score+" แต้ม";x.style.fontWeight="700";
+  y.className="mut";y.textContent="ถูก "+r.ok+"/"+r.n+" ตัว • "+r.used+" วิ • เวลาที่ตั้ง "+r.tm+" วิ";li.append(x,y);ul.appendChild(li)})}
+renderLB(localRecs());
+
+/* ---------- online ---------- */
+let ME=null,myId="p"+Math.random().toString(36).slice(2,10);
+function pres(){if(!ME)return;const nm=$("name").value.trim().slice(0,12);if(!nm)return;
+ ME.set({name:nm,score:S.score,st:S.run?"play":(S.total&&!S.run&&S.i>=S.total?"done":"idle"),i:S.run?S.i+1:S.total||0,n:S.total||0,t:Date.now()}).catch(()=>{})}
+function renderPeers(peers){
+ const ul=$("pl");ul.textContent="";
+ const arr=[...peers].filter(p=>p.presence&&p.presence.name).sort((a,b)=>(b.presence.score||0)-(a.presence.score||0));
+ $("ostat").textContent="("+arr.length+" คน)";
+ if(!arr.length){const li=document.createElement("li");li.className="mut";li.textContent="ยังไม่มีผู้เล่น — ใส่ชื่อแล้วกดเริ่มเล่น";ul.appendChild(li);return}
+ arr.forEach(p=>{const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span"),q=p.presence;
+  a.textContent=String(q.name)+(p.isMe?" (คุณ)":"");if(p.isMe)li.className="me";
+  const stx=q.st==="play"?"🎮 เล่นอยู่ "+q.i+"/"+q.n:q.st==="done"?"✅ จบแล้ว":"⏳ รอ";
+  b.textContent=(q.score||0)+" แต้ม • "+stx;b.className="mut";li.append(a,b);ul.appendChild(li)})}
+renderPeers([]);
+$("name").addEventListener("change",pres);
+/* ---------- race room ---------- */
+let FDB=null,RR=null,RC="",OFF=0,lastGo=0,RP={},CD=null;
+function rprog(){if(!RR)return;RR.child("p/"+myId).set({name:$("pn").textContent,i:S.ok,n:S.total,score:S.score,done:S.run?0:1,win:S.win?1:0,used:S.used||0,t:Date.now()}).catch(()=>{})}
+function rwait(){if(!RR)return;RR.child("p/"+myId).set({name:$("name").value.trim().slice(0,12),i:0,n:0,score:0,done:0,win:0,used:0,t:Date.now()}).catch(()=>{})}
+function joinRoom(){const c=$("room").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+ if(!FDB){$("rmsg").textContent="โหมดนี้ต้องตั้งค่า Firebase ก่อน (ยังไม่ได้ตั้งค่า)";return beep(300,.1)}
+ if(c.length<3){$("rmsg").textContent="ใส่รหัสห้องอย่างน้อย 3 ตัว (A-Z, 0-9)";$("room").focus();return beep(300,.1)}
+ $("rmsg").textContent="";RC=c;RR=FDB.ref("rooms/"+c);lastGo=0;RR.on("value",onRoom);
+ rwait();RR.child("p/"+myId).onDisconnect().remove();$("lrc").textContent=c;show("lobby")}
+function leaveRoom(){if(RR){RR.off();RR.child("p/"+myId).onDisconnect().cancel();RR.child("p/"+myId).remove().catch(()=>{})}
+ RR=null;clearInterval(CD);$("cd").textContent="";S.run=false;clearInterval(S.timer);show("home");pres()}
+function onRoom(sn){const v=sn.val()||{};RP=v.p||{};renderRoom();const g=v.go;
+ if(g&&g.at!==lastGo&&!S.run&&(Date.now()+OFF-g.at)<5000){lastGo=g.at;countdown(g)}}
+function countdown(g){clearInterval(CD);CD=setInterval(()=>{const left=g.at-(Date.now()+OFF);
+ if(left>0){$("cd").textContent=Math.ceil(left/1000)}else{clearInterval(CD);$("cd").textContent="";startGame({mode:"race",n:g.n,tm:g.tm,seed:g.seed,t0:g.at-OFF})}},50)}
+function renderRoom(){const arr=Object.entries(RP).filter(([k,x])=>x&&x.name);
+ const l=$("lpl");l.textContent="";arr.forEach(([k,x])=>{const li=document.createElement("li");li.textContent="👤 "+x.name+(k===myId?" (คุณ)":"");l.appendChild(li)});
+ const fw=x=>x.done&&x.win?1:0;arr.sort((A,B)=>{const a=A[1],b=B[1];return fw(b)-fw(a)||(fw(a)&&fw(b)?a.used-b.used:(b.i||0)-(a.i||0))});
+ const r=$("rpl");r.textContent="";arr.slice(0,6).forEach(([k,x],i)=>{const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");
+  a.textContent=(i+1)+". "+x.name+(k===myId?" (คุณ)":"");if(k===myId)li.className="me";
+  b.textContent=x.done?(x.win?"🏁 "+x.used+" วิ":"🤡 "+x.i+"/"+x.n):(x.n?"🎮 "+x.i+"/"+x.n:"⏳");b.className="mut";li.append(a,b);r.appendChild(li)})}
+$("lgo").onclick=()=>{if(!RR)return;RR.child("go").set({at:Date.now()+OFF+4000,n:+$("nr").value,tm:+$("tm").value,seed:Math.floor(Math.random()*1e9),by:myId}).catch(()=>{})};
+$("lback").onclick=leaveRoom;
+
+/* ---------- Firebase ---------- */
+const FIREBASE_CONFIG={apiKey:"PASTE_API_KEY",authDomain:"PASTE_PROJECT.firebaseapp.com",databaseURL:"PASTE_DATABASE_URL",projectId:"PASTE_PROJECT_ID",appId:"PASTE_APP_ID"};
+try{
+ if(typeof firebase==="undefined"||FIREBASE_CONFIG.apiKey.startsWith("PASTE"))throw 0;
+ firebase.initializeApp(FIREBASE_CONFIG);const fdb=firebase.database();FDB=fdb;fdb.ref(".info/serverTimeOffset").on("value",x=>{OFF=x.val()||0});
+ DB=fdb.ref("scores");
+ DB.orderByChild("ts").limitToLast(500).on("value",sn=>{dbOn=true;const a=[];sn.forEach(c=>{a.push(c.val())});renderLB(a)},()=>{dbOn=false;renderLB(localRecs())});
+ ME=fdb.ref("online/"+myId);ME.onDisconnect().remove();
+ fdb.ref("online").on("value",sn=>{const a=[];sn.forEach(c=>{const v=c.val();if(v&&Date.now()-(v.t||0)<6*3600e3)a.push({presence:v,isMe:c.key===myId})});renderPeers(a)});
+ pres();
+}catch(e){$("ostat").textContent="(ออฟไลน์ — ยังไม่ได้ตั้งค่า Firebase)"}
+</script>
+</body>
+</html>
